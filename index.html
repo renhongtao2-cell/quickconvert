@@ -1,0 +1,181 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickConvert - Free Online Image Converter | No Upload, 100% Private</title>
+<meta name="description" content="Convert images between PNG, JPG, WEBP, BMP formats instantly in your browser. No file uploads, no sign-up, completely free and private.">
+<meta name="keywords" content="image converter, png to jpg, webp converter, free image tool, online converter, private image converter">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0f0f1a;color:#e0e0e0;min-height:100vh}
+.header{text-align:center;padding:25px 20px 15px;background:linear-gradient(135deg,#1a1a2e,#0f3460)}
+.header h1{font-size:2em;margin-bottom:6px;background:linear-gradient(90deg,#e94560,#ffa502);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:#8892b0;font-size:.95em}
+.container{max-width:700px;margin:0 auto;padding:20px 15px}
+.card{background:#1a1a2e;border:2px solid #2a2a4a;border-radius:14px;padding:30px 20px;text-align:center;margin:20px 0}
+.big-btn{display:inline-block;padding:18px 55px;background:#e94560;color:#fff;border:3px solid #ff6b6b;border-radius:12px;font-size:1.3em;cursor:pointer;font-weight:700;margin:10px 0;text-decoration:none}
+.big-btn:hover{background:#c23152;transform:translateY(-2px);box-shadow:0 8px 25px #e9456050}
+.big-btn:active{transform:scale(.97)}
+.hint{color:#8892b0;font-size:.9em;margin-top:10px}
+.hidden-input{position:absolute;opacity:0;width:0;height:0;overflow:hidden}
+.format-bar{display:flex;gap:8px;justify-content:center;margin:15px 0;flex-wrap:wrap}
+.fmt-btn{padding:8px 16px;border:2px solid #2a2a4a;border-radius:8px;background:#1a1a2e;color:#8892b0;cursor:pointer;font-size:.85em;transition:all .2s}
+.fmt-btn.on{border-color:#e94560;color:#e94560}
+.preview-row{display:none;background:#1a1a2e;border-radius:10px;padding:15px;margin:15px 0;border:1px solid #2a2a4a;align-items:center;gap:15px}
+.preview-row.show{display:flex}
+.preview-row img{max-width:120px;max-height:120px;border-radius:8px}
+.meta{flex:1;text-align:left}
+.meta h4{color:#ccd6f6;margin-bottom:3px}
+.meta p{color:#8892b0;font-size:.85em}
+.convert-btn{display:block;width:100%;max-width:300px;margin:15px auto;padding:14px;background:linear-gradient(135deg,#64ffda,#2ab8a0);color:#0f0f1a;border:none;border-radius:10px;font-size:1.1em;cursor:pointer;font-weight:700;transition:all .25s}
+.convert-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px #64ffda40}
+.convert-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.result-box{display:none;background:#1a1a2e;border-radius:10px;padding:22px;margin:15px 0;border:1px solid #2a2a4a;text-align:center}
+.result-box.show{display:block}
+.result-box h3{color:#64ffda;margin-bottom:8px}
+.result-box p{color:#8892b0;margin-bottom:12px}
+.dl-btn{display:inline-block;padding:12px 35px;background:#64ffda;color:#0f0f1a;border:none;border-radius:8px;font-size:1em;cursor:pointer;font-weight:600;text-decoration:none;transition:all .25s}
+.dl-btn:hover{background:#4adbb8;transform:translateY(-2px)}
+.change-link{display:inline-block;color:#e94560;font-size:.85em;cursor:pointer;margin-top:8px;text-decoration:underline;background:none;border:none}
+.change-link:hover{color:#ff6b6b}
+.footer{text-align:center;padding:20px;color:#3a3a5a;font-size:.78em;margin-top:20px}
+@media(max-width:500px){.preview-row{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>⚡ QuickConvert</h1>
+<p>Free Image Converter — No Upload, 100% Private</p>
+</div>
+<div class="container">
+
+<div class="card" id="uploadCard">
+<h3>Convert Your Image</h3>
+<button class="big-btn" id="pickBtn">Choose Image</button>
+<br>
+<p class="hint">Supports PNG, JPG, WEBP, BMP • Max 50MB</p>
+<input type="file" id="fileInput" class="hidden-input" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
+</div>
+
+<div class="format-bar" id="fmtBar" style="display:none">
+<span style="color:#8892b0;font-size:.85em;line-height:32px">Convert to:</span>
+<button class="fmt-btn on" data-f="png">PNG</button>
+<button class="fmt-btn" data-f="jpeg">JPG</button>
+<button class="fmt-btn" data-f="webp">WEBP</button>
+<button class="fmt-btn" data-f="bmp">BMP</button>
+</div>
+
+<div class="preview-row" id="prevRow">
+<img id="prevImg" src="" alt="">
+<div class="meta">
+<h4 id="fName">-</h4>
+<p id="fSize">-</p>
+<p id="fDim">-</p>
+<button class="change-link" id="changeLink">Change image</button>
+</div>
+</div>
+
+<button class="convert-btn" id="convBtn" disabled>Convert Now</button>
+
+<div class="result-box" id="resBox">
+<h3>Done!</h3>
+<p id="resInfo"></p>
+<a class="dl-btn" id="dlBtn" href="#" download>Download</a>
+<br>
+<button class="change-link" id="newFileLink">Convert another image</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:25px 0">
+<div style="background:#1a1a2e;border-radius:10px;padding:18px;text-align:center;border:1px solid #2a2a4a">
+<div style="font-size:1.6em;margin-bottom:6px">🔒</div>
+<div style="color:#ccd6f6;font-size:.85em">Private</div>
+<div style="color:#6a6a8a;font-size:.78em">No upload</div>
+</div>
+<div style="background:#1a1a2e;border-radius:10px;padding:18px;text-align:center;border:1px solid #2a2a4a">
+<div style="font-size:1.6em;margin-bottom:6px">⚡</div>
+<div style="color:#ccd6f6;font-size:.85em">Fast</div>
+<div style="color:#6a6a8a;font-size:.78em">Instant</div>
+</div>
+<div style="background:#1a1a2e;border-radius:10px;padding:18px;text-align:center;border:1px solid #2a2a4a">
+<div style="font-size:1.6em;margin-bottom:6px">💰</div>
+<div style="color:#ccd6f6;font-size:.85em">Free</div>
+<div style="color:#6a6a8a;font-size:.78em">No sign-up</div>
+</div>
+</div>
+
+<div style="background:#1a1a2e;border-radius:10px;padding:25px;border:1px solid #2a2a4a;margin:25px 0">
+<h2 style="color:#ccd6f6;margin-bottom:12px;font-size:1.15em">How to Convert Images Online for Free</h2>
+<p style="color:#8892b0;line-height:1.6;margin-bottom:10px">QuickConvert lets you change image formats instantly without uploading files to any server. Simply click "Choose Image", select your picture, pick the output format, and click "Convert Now". All processing happens in your browser — your files never leave your device.</p>
+<p style="color:#8892b0;line-height:1.6"><strong style="color:#e94560">Best for:</strong> Web designers, social media managers, bloggers, and anyone who needs quick image conversions without compromising privacy.</p>
+</div>
+</div>
+<div class="footer">© 2026 QuickConvert • Free Online Image Converter</div>
+
+<script>
+var pickBtn=document.getElementById('pickBtn');
+var fileInput=document.getElementById('fileInput');
+var prevRow=document.getElementById('prevRow');
+var prevImg=document.getElementById('prevImg');
+var fmtBar=document.getElementById('fmtBar');
+var convBtn=document.getElementById('convBtn');
+var resBox=document.getElementById('resBox');
+var dlBtn=document.getElementById('dlBtn');
+var curFile=null;
+var curFmt='png';
+
+pickBtn.onclick=function(){fileInput.click()};
+fileInput.onchange=function(){if(this.files&&this.files.length>0)loadFile(this.files[0])};
+document.getElementById('changeLink').onclick=function(){fileInput.value='';fileInput.click()};
+document.getElementById('newFileLink').onclick=function(){resBox.classList.remove('show');prevRow.classList.remove('show');fmtBar.style.display='none';convBtn.disabled=true;fileInput.value='';fileInput.click()};
+document.querySelectorAll('.fmt-btn').forEach(function(btn){btn.onclick=function(){document.querySelectorAll('.fmt-btn').forEach(function(b){b.classList.remove('on')});btn.classList.add('on');curFmt=btn.getAttribute('data-f')}});
+
+function loadFile(f){
+if(!f.type.match(/^image\//)){alert('Please select an image file.');return;}
+curFile=f;
+var reader=new FileReader();
+reader.onload=function(e){
+prevImg.src=e.target.result;
+document.getElementById('fName').textContent=f.name;
+document.getElementById('fSize').textContent=fmtSize(f.size);
+prevRow.classList.add('show');
+fmtBar.style.display='flex';
+convBtn.disabled=false;
+resBox.classList.remove('show');
+var tmp=new Image();
+tmp.onload=function(){document.getElementById('fDim').textContent=tmp.naturalWidth+' x '+tmp.naturalHeight+' px'};
+tmp.src=e.target.result;
+};
+reader.readAsDataURL(f);
+}
+
+function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB'}
+
+convBtn.onclick=function(){
+if(!curFile)return;
+convBtn.disabled=true;convBtn.textContent='Converting...';
+var img=new Image();
+img.onload=function(){
+var c=document.createElement('canvas');
+c.width=img.naturalWidth;c.height=img.naturalHeight;
+var ctx=c.getContext('2d');
+if(curFmt==='jpeg'){ctx.fillStyle='#FFF';ctx.fillRect(0,0,c.width,c.height)}
+ctx.drawImage(img,0,0);
+var mime=curFmt==='jpeg'?'image/jpeg':curFmt==='png'?'image/png':'image/webp';
+var qual=curFmt==='jpeg'?0.92:curFmt==='webp'?0.88:undefined;
+c.toBlob(function(blob){
+var url=URL.createObjectURL(blob);
+var ext=curFmt==='jpeg'?'jpg':curFmt;
+var base=curFile.name.replace(/\.[^.]+$/,'');
+dlBtn.href=url;dlBtn.setAttribute('download',base+'.'+ext);
+document.getElementById('resInfo').textContent=fmtSize(curFile.size)+' → '+fmtSize(blob.size)+' ('+ext.toUpperCase()+')';
+resBox.classList.add('show');
+convBtn.disabled=false;convBtn.textContent='Convert Now';
+},mime,qual);
+};
+img.onerror=function(){alert('Error loading image.');convBtn.disabled=false;convBtn.textContent='Convert Now'};
+img.src=prevImg.src;
+};
+</script>
+</body>
+</html>
